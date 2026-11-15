@@ -1,6 +1,6 @@
 ---
-description: Compare the code with current flows and check for gaps
-argument-hint: "[path]"
+description: Compare the code or the running app with current flows and check for gaps
+argument-hint: "[path | <url>]  [--url <url>] [--ignore-code] [--window <width>x<height>] [--headless]"
 ---
 
 Call `sidekick_prompt` with `name: "audit"` and follow what it

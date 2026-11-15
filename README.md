@@ -98,7 +98,7 @@ from the plugin you have installed, so it is always right for your version.
 | `flow` | `"<task>"` + options | account, browser | Create one flow by doing it in the browser |
 | `redo-flow` | `"<flow title or id>"` + options | account, browser | Record a saved flow again, replacing its steps in place |
 | `update-flow` | `"<flow title or id>" "<what to change>"` | account | Change a saved flow from an instruction, without recording it again |
-| `audit` | `[path]` | account | Compare the code with current flows and check for gaps |
+| `audit` | `[path \| <url>]` + options | account (browser with a URL) | Compare the code or the running app with current flows and check for gaps. With a URL it opens the app, waits for you to sign in, maps it, and lists the pages no guide covers |
 | `intro` | `[name]` | account | Write the "What is X?" and "Why X?" guides for this application |
 | `features` | `[name]` | account | Write the "Key Features" guide for this application |
 | `import` | `<file\|folder\|url>` | account | Import a markdown file, a folder of them, or a web page as guides |
@@ -146,7 +146,7 @@ agent may also call directly.
 |---|---|---|
 | `analyze_app` | account (for the brief) | Reads the local source: routes, sign-in boundaries, navigation labels, form fields, button text, data the app manages. Signed out, it returns these facts without the brief |
 | `verify_ui_strings` | — | Checks a quoted label against the source before it goes into a caption |
-| `audit_docs` | account | Compares the workspace's guides, and the repository's markdown, against the code |
+| `audit_docs` | account | Compares the workspace's guides, and the repository's markdown, against the code — and, with `runningApp: true`, against the pages `browser_crawl` mapped in the running app |
 | `browser_setup` | Playwright | Install the browser |
 | `browser_open`, `browser_await_login` | account, Playwright | Open the app, wait while you sign in to it |
 | `browser_snapshot`, `browser_act`, `browser_crawl` | account, Playwright | See the controls, perform a step, map the app's pages |
