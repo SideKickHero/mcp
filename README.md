@@ -112,6 +112,7 @@ from the plugin you have installed, so it is always right for your version.
 | `workspaces` | — | account | List the workspaces on your Sidekick account |
 | `workspace` | — | account | Show the current Sidekick workspace |
 | `use-workspace` | `<workspace id or name>` | account | Switch to another Sidekick workspace |
+| `create-workspace` | `[name]` | account | Create a new Sidekick workspace (if the plan and your role allow it) |
 | `writing-style` | `[pack\|default]` | account | Show or set the writing style guides and captions are written in |
 | `workspace-memory` | `[on\|off]` | account | Use or ignore the workspace memory when writing guides |
 | `safety-level` | `[read-only\|safe-forms\|full-auto]` | account | Set what the agent may do while exploring an application |
@@ -160,7 +161,7 @@ agent may also call directly.
 | `build_agent_widget`, `organize_agent_widget` | account | Build the agent and install its widget; group its flows |
 | `redo_enhance_images` | account | Redraw a flow's placeholders in the workspace's current style |
 | `sidekick_login`, `sidekick_logout`, `sidekick_whoami` | — | Sign in (in a browser), sign out, show who is signed in |
-| `sidekick_workspaces`, `sidekick_workspace`, `sidekick_use_workspace` | account | List, show and switch workspace |
+| `sidekick_workspaces`, `sidekick_workspace`, `sidekick_use_workspace`, `sidekick_create_workspace` | account | List, show, switch and create workspaces |
 | `sidekick_focus_level`, `sidekick_safety_level`, `sidekick_logo_rule` | account | How much is masked, what the agent may do, whether the logo stays readable |
 | `sidekick_workspace_memory`, `sidekick_writing_style` | account | Workspace memory and writing style settings |
 | `sidekick_help`, `sidekick_backoffice`, `sidekick_prompt` | — / account | The command list, the dashboard, and a command's instructions |
