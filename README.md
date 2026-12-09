@@ -6,6 +6,11 @@ labels, records each flow in a browser window you can watch, and saves the
 result as step-by-step guides in your Sidekick Hero workspace — ready to publish
 as a help center or an in-app agent.
 
+It also makes **tutorial videos** of your app — zooms, a cursor, captions, the
+real footage of each action — with no Sidekick account needed (and with your
+users' data masked, if you are signed in), turns **Codex Capture** screenshots
+into guides, and writes **in-app messages** and **release notes**.
+
 Install it in your coding agent first (see [Setup](#setup) below). Then, in the
 project you want documented:
 
@@ -74,10 +79,11 @@ tool_timeout_sec = 600
 
 - Node 20 or later.
 - A Sidekick Hero account with a verified email, for everything except `help`,
-  `login`, `logout` and `problem-reports`. The commands' instructions are served
-  by Sidekick, so they need a network connection.
+  `login`, `logout`, `problem-reports` and `video` (whose `--mask`, `--guide` and
+  `--attach` do need one). The commands' instructions are served by Sidekick, so
+  they need a network connection; `video` carries its own.
 - Playwright, only for the commands that drive a browser (`explore`, `flow`,
-  `redo-flow`):
+  `redo-flow`, `video`):
 
   ```sh
   npm i -D playwright && npx playwright install chromium
@@ -118,6 +124,10 @@ from the plugin you have installed, so it is always right for your version.
 | `safety-level` | `[read-only\|safe-forms\|full-auto]` | account | Set what the agent may do while exploring an application |
 | `focus-level` | `[original\|highlight\|focus]` | account | Set how much of each screen is masked in recorded flows |
 | `logo-rule` | `[on\|off]` | account | Show or set the logo rule (keep the app's logo readable) |
+| `use-account` | `[account-id-or-name]` | account | Switch to another Sidekick account you belong to |
+| `message` | `[type] <what to show, to whom, where and how>` | account | Create an in-app message (announcement, tour, survey, hotspot…) from a plain description |
+| `release-note` | `[version] [--since <git ref or date>]` | account | Write a release note from what changed since the last one |
+| `video` | `"<task>" --url <start url>` + options | browser (account for `--mask`, `--guide`, `--attach`) | Record a tutorial video of a task in your app — see [Tutorial videos](#tutorial-videos) |
 
 ### Options for the recording commands
 
@@ -138,6 +148,48 @@ from the plugin you have installed, so it is always right for your version.
 | `--no-welcome-guide` | Skip the Welcome guide at the end (`explore`) |
 | `--ignore-code` | Explore from the browser alone, without reading the source (`explore`) |
 
+## Tutorial videos
+
+```
+/sidekickhero:video "export last month's closed orders" --url http://localhost:3000
+```
+
+The agent does the task in its own browser window and you get a 1920×1080 MP4:
+a title card, then for each step a smooth zoom onto the control, a cursor that
+moves to it and clicks, the **real footage** of what happens next (menus
+opening, pages changing, text being typed — with a badge showing what is typed
+or pressed), and the step's caption on screen. It runs on your machine with
+public Playwright; nothing is sent to Sidekick, and **no Sidekick account is
+needed**.
+
+| Option | What it does |
+|---|---|
+| `--url <start url>` | Where the task starts |
+| `--mask` | Cover your users' data — names, emails, amounts, table cells, typed values — on every frame, before it is taken; the interface and each step's control stay readable. **Needs you signed in.** A masked video does not film actions: each step fades from its masked screen to the masked result, and typed text shows as dots |
+| `--out <file.mp4>` | Where to save the MP4 (default: a temporary folder; the path is shown) |
+| `--guide "<flow title or id>"` | Follow a saved guide's steps, with its captions (needs an account) |
+| `--attach` | Put the video at the top of that guide, so your help center and agent play it (needs an account) |
+| `--safety read-only\|safe-forms\|full-auto` | What the agent may do in the app (default read-only) |
+
+**Without `--mask`, whatever the app shows is in the video.** Use `--mask`, or a
+demo account with demo data, and watch the video before you share it.
+
+## Codex Capture screenshots
+
+Codex's Capture plugin (`$capture:capture-screenshot`) leaves annotated
+screenshots and a `steps.md` in a folder. Turn them into a guide:
+
+```
+Call import_screenshots with folder "./capture-out" and dryRun true
+Call import_screenshots with folder "./capture-out", title "<guide title>" and video "<file name>"
+```
+
+The dry run lists the steps, the caption found for each, any videos in the folder,
+and whether the folder looks like a Capture run — and asks the agent to check each
+screenshot for personal data still readable before anything is saved. Ask Capture
+to apply its privacy masks when it captures: Sidekick saves imported screenshots as
+they are. A demo video in Markdown (`![Demo](demo.mp4)`) is carried by `import` too.
+
 ## Tools
 
 The commands are what you type. These are the tools behind them, which the
@@ -152,15 +204,21 @@ agent may also call directly.
 | `browser_open`, `browser_await_login` | account, Playwright | Open the app, wait while you sign in to it |
 | `browser_snapshot`, `browser_act`, `browser_crawl` | account, Playwright | See the controls, perform a step, map the app's pages |
 | `browser_capture`, `browser_close` | account, Playwright | Photograph a step with its target marked; end the session |
+| `browser_brand` | account, Playwright | Read the app's logo, favicon, name and colours off the open page; with `apply`, set them on the help center and agent |
+| `video_open`, `video_look`, `video_step`, `video_finish` | Playwright (account for `mask`, `attachToFlowId`) | Tutorial videos: open the app in its own window, read the page, record a step (frame, then act), render the MP4 |
 | `save_flow`, `list_flows_created` | account | Save a recorded flow to the workspace; list what this session made |
 | `list_flows`, `get_flow`, `rename_flow` | account | Find, read and rename saved flows |
 | `get_flow_document`, `update_flow_document`, `improve_flow` | account | Read a saved flow's document, save an edited one over it, or have its article rewritten |
 | `delete_flow_step`, `delete_flow` | account | Remove one step from a flow; send a flow to the Trash |
-| `write_guide`, `import_source`, `welcome_guide` | account | Write a guide from the source, import existing docs, write the Welcome guide |
+| `write_guide`, `import_source`, `welcome_guide` | account | Write a guide from the source, import existing docs (pictures and MP4/WebM videos included), write the Welcome guide |
+| `import_screenshots` | account | Save a folder of screenshots — a Codex Capture run — as a step-by-step flow |
+| `list_messages`, `save_message`, `agent_status` | account | List and save in-app messages (a local MP4/WebM in a video element is uploaded for you); check the workspace's agent exists |
 | `build_help_center`, `organize_help_center` | account | Publish the help center; group its flows into categories |
 | `build_agent_widget`, `organize_agent_widget` | account | Build the agent and install its widget; group its flows |
 | `redo_enhance_images` | account | Redraw a flow's placeholders in the workspace's current style |
 | `sidekick_login`, `sidekick_logout`, `sidekick_whoami` | — | Sign in (in a browser), sign out, show who is signed in |
+| `sidekick_login_password` | — | Sign in with email and password, for a machine that cannot open a browser |
+| `sidekick_use_account` | account | Switch to another Sidekick account you belong to |
 | `sidekick_workspaces`, `sidekick_workspace`, `sidekick_use_workspace`, `sidekick_create_workspace` | account | List, show, switch and create workspaces |
 | `sidekick_focus_level`, `sidekick_safety_level`, `sidekick_logo_rule` | account | How much is masked, what the agent may do, whether the logo stays readable |
 | `sidekick_workspace_memory`, `sidekick_writing_style` | account | Workspace memory and writing style settings |
@@ -186,6 +244,11 @@ check in the source is "unknown", never "public".
 - **What you record goes to your workspace.** Screenshots, captions, the
   addresses of the pages recorded and the guides written from them are saved to
   the Sidekick workspace you are signed in to.
+- **Tutorial videos stay on your machine.** `video` records and renders locally
+  and writes the MP4 to disk; it is uploaded only with `--attach`. With `--mask`,
+  each frame's measured layout — the position, kind and visible text of each area
+  on screen — is sent to Sidekick to decide what to cover (it is not stored); the
+  screenshots themselves never leave your machine.
 - **Each editor gets its own key.** Signing in stores an editor key in
   `~/.sidekick/`, readable only by you — not your web session. It reaches only
   what the plugin needs (flows and workspace settings, never billing, users or
@@ -221,7 +284,7 @@ making it.
 
 In auto mode, Claude Code's safety check can deny a click or a typed value in
 the recorded app, sometimes without giving a reason. The recording stops at
-that step, because every flow needs the browser. To let Sidekick drive the
+that step, because every flow (and every video) needs the browser. To let Sidekick drive the
 browser without asking, while every other tool still asks, add the browser
 tools to `permissions.allow` in `~/.claude/settings.json` (or the project's
 `.claude/settings.local.json`):
@@ -237,7 +300,11 @@ tools to `permissions.allow` in `~/.claude/settings.json` (or the project's
       "mcp__plugin_sidekickhero_sidekick__browser_await_login",
       "mcp__plugin_sidekickhero_sidekick__browser_crawl",
       "mcp__plugin_sidekickhero_sidekick__browser_close",
-      "mcp__plugin_sidekickhero_sidekick__browser_setup"
+      "mcp__plugin_sidekickhero_sidekick__browser_setup",
+      "mcp__plugin_sidekickhero_sidekick__video_open",
+      "mcp__plugin_sidekickhero_sidekick__video_look",
+      "mcp__plugin_sidekickhero_sidekick__video_step",
+      "mcp__plugin_sidekickhero_sidekick__video_finish"
     ]
   }
 }
