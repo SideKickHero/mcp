@@ -158,7 +158,9 @@ The agent does the task in its own browser window and you get a 1920×1080 MP4:
 a title card, then for each step a smooth zoom onto the control, a cursor that
 moves to it and clicks, the **real footage** of what happens next (menus
 opening, pages changing, text being typed — with a badge showing what is typed
-or pressed), and the step's caption on screen. It runs on your machine with
+or pressed), the step's caption on screen, and sound effects — a click as the
+cursor clicks, key taps in time with the typing, a soft whoosh on each zoom. It
+runs on your machine with
 public Playwright; nothing is sent to Sidekick, and **no Sidekick account is
 needed**.
 
@@ -169,6 +171,7 @@ needed**.
 | `--out <file.mp4>` | Where to save the MP4 (default: a temporary folder; the path is shown) |
 | `--guide "<flow title or id>"` | Follow a saved guide's steps, with its captions (needs an account) |
 | `--attach` | Put the video at the top of that guide, so your help center and agent play it (needs an account) |
+| `--no-sound` | A silent video. By default it has click, typing and zoom sound effects, made on your machine (no music or voice) |
 | `--safety read-only\|safe-forms\|full-auto` | What the agent may do in the app (default read-only) |
 
 **Without `--mask`, whatever the app shows is in the video.** Use `--mask`, or a

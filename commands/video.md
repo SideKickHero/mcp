@@ -1,6 +1,6 @@
 ---
 description: Record a tutorial video of a task in your app, no Sidekick account needed
-argument-hint: "\"<task>\" --url <start url>  [--mask] [--out <file.mp4>] [--guide \"<flow title or id>\"] [--attach] [--safety read-only|safe-forms|full-auto]"
+argument-hint: "\"<task>\" --url <start url>  [--mask] [--out <file.mp4>] [--guide \"<flow title or id>\"] [--attach] [--no-sound] [--safety read-only|safe-forms|full-auto]"
 ---
 
 Make a tutorial video of a task in the user's app. It opens its own browser window with
@@ -19,6 +19,9 @@ The user's arguments, as typed after the command: $ARGUMENTS
 - `--guide "<title or id>"` — follow a saved Sidekick guide's steps (read them with `get_flow`;
   this needs a Sidekick account).
 - `--attach` — put the finished video at the top of that guide (needs a Sidekick account).
+- `--no-sound` — a silent video: pass `sound: false` to `video_finish`. By default the video has
+  sound effects: a click when the cursor clicks, key taps in time with what is typed, a soft
+  whoosh on each zoom (made on this machine, no music or voice).
 - `--safety` — what you may do in the app. Default **read-only**: links, tabs, menus, filters and
   search only; never submit a form, create, update, delete, pay, send or log out.
   `safe-forms` also allows non-destructive forms with obvious demo data; `full-auto` anything
@@ -44,7 +47,9 @@ account with demo data.
 4. `video_finish` (with `output` for `--out`, `attachToFlowId` for `--attach`). It renders a
    1920×1080 MP4 — title card, a zoom onto each control, a cursor and click, the real footage
    of each action (menus opening, pages changing, text being typed) with a badge showing what
-   is typed or pressed, the captions on screen — reports progress, closes the browser and
+   is typed or pressed, the captions on screen, and sound effects unless `--no-sound` — reports progress, closes the browser and
    returns the file.
-5. Tell the user where the file is, how long it is, and to watch it before sharing (it is not
-   masked). If the task failed half-way, call `video_finish` with `discard: true`.
+5. Show the user `video_finish`'s `message` as it is written (it says where the file is — and,
+   for someone without a Sidekick account, one short note on what else Sidekick does). Do not
+   mention Sidekick's paid features before this point. Then say how long the video is and, if it
+   is not masked, to watch it before sharing. If the task failed half-way, call `video_finish` with `discard: true`.
