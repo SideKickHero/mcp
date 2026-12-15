@@ -1,40 +1,26 @@
-# Sidekick Hero — help-center guides from your coding agent
+# Sidekick Hero — demo videos and help-center guides from your coding agent
 
-Write and record your help center from inside Claude Code, Codex, Cursor or
-VS Code. The agent reads your codebase for the real routes and on-screen
-labels, records each flow in a browser window you can watch, and saves the
-result as step-by-step guides in your Sidekick Hero workspace — ready to publish
-as a help center or an in-app agent.
+**Free to use, not open source.** You can install and run it at no cost. The
+code is proprietary and you may not redistribute it (see [Licence](#licence)).
 
-It also makes **tutorial videos** of your app — zooms, a cursor, captions, the
-real footage of each action — with no Sidekick account needed (and with your
-users' data masked, if you are signed in), turns **Codex Capture** screenshots
-into guides, and writes **in-app messages** and **release notes**.
+## Video tool
 
-Install it in your coding agent first (see [Setup](#setup) below). Then, in the
-project you want documented:
+Ask Claude Code, Codex or Cursor for a demo video of a feature. The agent opens
+your running app, does the task, and gives you a 1920×1080 MP4 with captions,
+zooms and a cursor. **Recording is free and needs no Sidekick account**, and so
+does `--mask`, which covers your users' data on every frame. It runs on your
+machine; only a masked video sends each frame's layout to Sidekick to decide what
+to cover.
+[sidekickhero.co/video-tool](https://www.sidekickhero.co/video-tool)
 
-```
-/sidekickhero:login
-/sidekickhero:explore http://localhost:3000
-```
-
-## Setup
-
-### Claude Code
+**Claude Code**
 
 ```sh
 claude plugin marketplace add SideKickHero/mcp
 claude plugin install sidekickhero@sidekickhero
 ```
 
-### Other editors
-
-Point your editor at the npm package. `@latest` makes it start the newest
-release each time the editor launches it.
-
-**Cursor** — `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for
-every project:
+**Cursor**: `.cursor/mcp.json`
 
 ```json
 {
@@ -47,7 +33,65 @@ every project:
 }
 ```
 
-**VS Code** — `.vscode/mcp.json`:
+**Codex**: `~/.codex/config.toml`
+
+```toml
+[mcp_servers.sidekickhero]
+command = "npx"
+args = ["-y", "@sidekickhero/mcp@latest"]
+tool_timeout_sec = 600
+```
+
+Recording needs Playwright in the project
+(`npm i -D playwright && npx playwright install chromium`). Then ask your agent:
+
+```
+Use Sidekick Hero to record a video of the export flow.
+```
+
+In Claude Code you can also type
+`/sidekickhero:video "export last month's closed orders" --url http://localhost:3000`.
+Options are in [Tutorial videos](#tutorial-videos).
+
+## Free without an account
+
+| Free, no sign-up | Needs a free Sidekick account |
+|---|---|
+| `video`: record and render tutorial videos | `video --guide` and `--attach`: follow a saved guide, put the video in it |
+| `video --mask`: cover names, emails and other user data on every frame | `analyze_app`'s writing brief |
+| `help`, `login`, `logout`, `problem-reports` | Every other command: guides, help center, in-app agent, messages, release notes |
+| `analyze_app`: the routes, labels and form fields it reads from your code | |
+| `verify_ui_strings`, `browser_setup` | |
+
+## Help-center guides
+
+Write and record your help center from inside Claude Code, Codex, Cursor or
+VS Code. The agent reads your codebase for the real routes and on-screen
+labels, records each flow in a browser window you can watch, and saves the
+result as step-by-step guides in your Sidekick Hero workspace — ready to publish
+as a help center or an in-app agent.
+
+It also turns **Codex Capture** screenshots into guides, and writes **in-app
+messages** and **release notes**. These need a Sidekick Hero account.
+
+Install it in your coding agent first (see [Setup](#setup) below). Then, in the
+project you want documented:
+
+```
+/sidekickhero:login
+/sidekickhero:explore http://localhost:3000
+```
+
+## Setup
+
+One install gives you every command, the video tool included.
+
+**Claude Code, Cursor, Codex**: use the snippets in [Video tool](#video-tool).
+For Cursor, `~/.cursor/mcp.json` instead of `.cursor/mcp.json` installs it for
+every project. The npm snippets use `@latest`, so the editor starts the newest
+release each time it launches it.
+
+**VS Code**: `.vscode/mcp.json`:
 
 ```json
 {
@@ -61,15 +105,6 @@ every project:
 }
 ```
 
-**Codex** — `~/.codex/config.toml`:
-
-```toml
-[mcp_servers.sidekickhero]
-command = "npx"
-args = ["-y", "@sidekickhero/mcp@latest"]
-tool_timeout_sec = 600
-```
-
 > **No tools and no error?** Almost always `npx` not being on PATH — an editor
 > launched from the Dock or Spotlight does not read your shell profile, and a
 > version manager puts `npx` there. Use the absolute path, which `which npx`
@@ -78,10 +113,11 @@ tool_timeout_sec = 600
 ## Requirements
 
 - Node 20 or later.
-- A Sidekick Hero account with a verified email, for everything except `help`,
-  `login`, `logout`, `problem-reports` and `video` (whose `--mask`, `--guide` and
-  `--attach` do need one). The commands' instructions are served by Sidekick, so
-  they need a network connection; `video` carries its own.
+- No account for `video`, `help`, `login`, `logout` and `problem-reports` (see
+  [Free without an account](#free-without-an-account)). Everything else needs a
+  free Sidekick Hero account with a verified email. Those commands' instructions
+  are served by Sidekick, so they need a network connection; `video` carries its
+  own.
 - Playwright, only for the commands that drive a browser (`explore`, `flow`,
   `redo-flow`, `video`):
 
@@ -127,7 +163,7 @@ from the plugin you have installed, so it is always right for your version.
 | `use-account` | `[account-id-or-name]` | account | Switch to another Sidekick account you belong to |
 | `message` | `[type] <what to show, to whom, where and how>` | account | Create an in-app message (announcement, tour, survey, hotspot…) from a plain description |
 | `release-note` | `[version] [--since <git ref or date>]` | account | Write a release note from what changed since the last one |
-| `video` | `"<task>" --url <start url>` + options | browser (account for `--mask`, `--guide`, `--attach`) | Record a tutorial video of a task in your app — see [Tutorial videos](#tutorial-videos) |
+| `video` | `"<task>" --url <start url>` + options | browser (account for `--guide`, `--attach`) | Record a tutorial video of a task in your app — see [Tutorial videos](#tutorial-videos) |
 
 ### Options for the recording commands
 
@@ -161,13 +197,14 @@ opening, pages changing, text being typed — with a badge showing what is typed
 or pressed), the step's caption on screen, and sound effects — a click as the
 cursor clicks, key taps in time with the typing, a soft whoosh on each zoom. It
 runs on your machine with
-public Playwright; nothing is sent to Sidekick, and **no Sidekick account is
-needed**.
+public Playwright. Nothing is sent to Sidekick except, with `--mask`, each
+frame's layout (see [What leaves your machine](#what-leaves-your-machine)), and
+**no Sidekick account is needed**, not even for `--mask`.
 
 | Option | What it does |
 |---|---|
 | `--url <start url>` | Where the task starts |
-| `--mask` | Cover your users' data — names, emails, amounts, table cells, typed values — on every frame, before it is taken; the interface and each step's control stay readable. **Needs you signed in.** A masked video does not film actions: each step fades from its masked screen to the masked result, and typed text shows as dots |
+| `--mask` | Cover your users' data — names, emails, amounts, table cells, typed values — on every frame, before it is taken; the interface and each step's control stay readable. No account needed. A masked video does not film actions: each step fades from its masked screen to the masked result, and typed text shows as dots |
 | `--out <file.mp4>` | Where to save the MP4 (default: a temporary folder; the path is shown) |
 | `--guide "<flow title or id>"` | Follow a saved guide's steps, with its captions (needs an account) |
 | `--attach` | Put the video at the top of that guide, so your help center and agent play it (needs an account) |
@@ -208,7 +245,7 @@ agent may also call directly.
 | `browser_snapshot`, `browser_act`, `browser_crawl` | account, Playwright | See the controls, perform a step, map the app's pages |
 | `browser_capture`, `browser_close` | account, Playwright | Photograph a step with its target marked; end the session |
 | `browser_brand` | account, Playwright | Read the app's logo, favicon, name and colours off the open page; with `apply`, set them on the help center and agent |
-| `video_open`, `video_look`, `video_step`, `video_finish` | Playwright (account for `mask`, `attachToFlowId`) | Tutorial videos: open the app in its own window, read the page, record a step (frame, then act), render the MP4 |
+| `video_open`, `video_look`, `video_step`, `video_finish` | Playwright (account for `attachToFlowId`) | Tutorial videos: open the app in its own window, read the page, record a step (frame, then act), render the MP4 |
 | `save_flow`, `list_flows_created` | account | Save a recorded flow to the workspace; list what this session made |
 | `list_flows`, `get_flow`, `rename_flow` | account | Find, read and rename saved flows |
 | `get_flow_document`, `update_flow_document`, `improve_flow` | account | Read a saved flow's document, save an edited one over it, or have its article rewritten |
@@ -250,8 +287,8 @@ check in the source is "unknown", never "public".
 - **Tutorial videos stay on your machine.** `video` records and renders locally
   and writes the MP4 to disk; it is uploaded only with `--attach`. With `--mask`,
   each frame's measured layout — the position, kind and visible text of each area
-  on screen — is sent to Sidekick to decide what to cover (it is not stored); the
-  screenshots themselves never leave your machine.
+  on screen — is sent to Sidekick to decide what to cover (it is not stored),
+  signed in or not; the screenshots themselves never leave your machine.
 - **Each editor gets its own key.** Signing in stores an editor key in
   `~/.sidekick/`, readable only by you — not your web session. It reaches only
   what the plugin needs (flows and workspace settings, never billing, users or
@@ -330,7 +367,7 @@ and run the command again. Sidekick drives that session and never closes it.
 
 ## Licence
 
-Proprietary — Copyright (c) 2026 Sidekick Hero. All rights reserved. You may
+Free to use, not open source. Proprietary — Copyright (c) 2026 Sidekick Hero. All rights reserved. You may
 install and run the plugin; you may not redistribute it, deobfuscate it, or
 build a competing product with it. See [LICENSE](./LICENSE) for the terms, and
 your Sidekick Hero agreement for the hosted service the account-based tools

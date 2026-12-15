@@ -5,16 +5,17 @@ argument-hint: "\"<task>\" --url <start url>  [--mask] [--out <file.mp4>] [--gui
 
 Make a tutorial video of a task in the user's app. It opens its own browser window with
 Playwright (`npm install playwright && npx playwright install chromium` if it is missing) and
-needs no Sidekick account: everything runs on this machine and nothing is sent to Sidekick.
+needs no Sidekick account: everything runs on this machine and nothing is sent to Sidekick
+(with `--mask`, each frame's measured layout is sent to decide what to cover; it is not stored).
 
 The user's arguments, as typed after the command: $ARGUMENTS
 
 - `"<task>"` — what to show, in plain words.
 - `--url <start url>` — where the task starts (e.g. http://localhost:3000). Ask if it is missing.
 - `--mask` — cover the user's data (names, emails, amounts, table cells, typed values) on every
-  frame. Needs the user signed in to Sidekick (`sidekick_login`); pass `mask: true` to `video_open`.
+  frame. Free, no Sidekick account needed; pass `mask: true` to `video_open`.
   A masked video does not film actions: each step fades from its masked screen to the masked
-  result. Offer it whenever the app shows real data and the user is signed in.
+  result. Offer it whenever the app shows real data.
 - `--out <file.mp4>` — where to save the MP4. Omitted: a temporary folder; say the path.
 - `--guide "<title or id>"` — follow a saved Sidekick guide's steps (read them with `get_flow`;
   this needs a Sidekick account).
@@ -28,7 +29,7 @@ The user's arguments, as typed after the command: $ARGUMENTS
   except the catastrophic, and only on a throwaway account.
 
 **Without `--mask` the video is NOT masked.** Whatever the app shows — names, emails, amounts — is
-in it. Before starting, tell the user that in one line, and recommend `--mask` (signed in) or a demo
+in it. Before starting, tell the user that in one line, and recommend `--mask` or a demo
 account with demo data.
 
 ## The loop
